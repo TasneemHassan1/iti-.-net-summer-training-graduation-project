@@ -1,0 +1,134 @@
+﻿@model PagedResultVM<SessionVM>
+
+<div class="container my-5" style="font-family: 'Segoe UI', sans-serif;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-primary">Sessions Management</h2>
+        <a asp-action="Create" class="btn btn-custom">+ Add New Session</a>
+    </div>
+
+
+    <form method="get" asp-action="GetAll" class="mb-3 row g-2 align-items-end">
+        <div class="col-md-8">
+            <input type="text" name="searchTitle" class="form-control shadow-sm rounded" placeholder="Search by Course Title..." value="@ViewBag.SearchTitle" />
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-custom flex-fill">Search</button>
+            <a asp-action="GetAll" class="btn btn-outline-custom flex-fill">Reset</a>
+        </div>
+    </form>
+
+
+    @if (Model.Items.Any())
+    {
+        <div class="table-responsive shadow-sm rounded p-3" style="background-color: #eaf2f8;">
+            <table class="table table-hover align-middle mb-0">
+                <thead style="background-color: #3498db; color: white;">
+                    <tr>
+                        <th>Session Id</th>
+                        <th>Course Id</th>
+                        <th>Course Title</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var session in Model.Items)
+                    {
+                        <tr>
+                            <td>@session.Id</td>
+                            <td>@session.CourseId</td>
+                            <td>@session.CourseTitle</td>
+                            <td>@session.StartDate.ToShortDateString()</td>
+                            <td>@session.EndDate.ToShortDateString()</td>
+                            <td class="text-center">
+                                <a asp-action="Update" asp-route-id="@session.Id" class="btn btn-custom btn-sm me-1 shadow-sm">Edit</a>
+                                <form asp-action="Delete" asp-route-id="@session.Id" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this session?');">
+                                    <button type="submit" class="btn btn-danger btn-sm shadow-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                        <a class="page-link page-custom" asp-action="GetAll" asp-route-page="@(Model.Page - 1)" asp-route-searchTitle="@ViewBag.SearchTitle">Previous</a>
+                    </li>
+
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.Page ? "active" : "")">
+                            <a class="page-link page-custom" asp-action="GetAll" asp-route-page="@i" asp-route-searchTitle="@ViewBag.SearchTitle">@i</a>
+                        </li>
+                    }
+
+                    <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                        <a class="page-link page-custom" asp-action="GetAll" asp-route-page="@(Model.Page + 1)" asp-route-searchTitle="@ViewBag.SearchTitle">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+    else
+    {
+        <div class="alert alert-info shadow-sm">No sessions found.</div>
+    }
+</div>
+
+<style>
+    :root {
+        --primary-color: #3498db; 
+        --secondary-color: #5dade2; 
+        --hover-color: #2e86c1; 
+        --button-text-color: #fff;
+    }
+
+
+    .btn-custom {
+        background-color: var(--primary-color);
+        color: var(--button-text-color);
+        border: none;
+        transition: all 0.2s ease-in-out;
+    }
+    .btn-custom:hover {
+        background-color: var(--hover-color);
+        transform: translateY(-2px);
+    }
+
+    .btn-outline-custom {
+        border: 1px solid var(--primary-color);
+        color: var(--primary-color);
+        transition: all 0.2s ease-in-out;
+    }
+    .btn-outline-custom:hover {
+        background-color: var(--secondary-color);
+        color: var(--button-text-color);
+    }
+
+
+    .table-hover tbody tr:hover {
+        background-color: var(--secondary-color);
+        color: #fff;
+    }
+
+
+    .form-control:focus, .form-select:focus {
+        box-shadow: 0 0 5px var(--primary-color);
+        border-color: var(--primary-color);
+    }
+
+
+    .page-link.page-custom {
+        color: var(--primary-color);
+    }
+    .page-link.page-custom:hover {
+        background-color: var(--secondary-color);
+        color: var(--button-text-color);
+    }
+</style>

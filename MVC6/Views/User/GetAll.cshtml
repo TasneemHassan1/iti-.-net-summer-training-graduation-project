@@ -1,0 +1,147 @@
+﻿@model PagedResultVM<UserVM>
+
+<div class="container my-5" style="font-family: 'Segoe UI', sans-serif;">
+  
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-primary">Users Management</h2>
+        <a asp-action="Create" class="btn btn-custom">+ Create New User</a>
+    </div>
+
+
+    <form asp-action="GetAll" method="get" class="row g-3 mb-4 align-items-end">
+        <div class="col-md-5">
+            <input type="text" name="userName" class="form-control shadow-sm rounded" placeholder="Search by name" value="@Context.Request.Query["userName"]" />
+        </div>
+        <div class="col-md-4">
+            <select name="role" class="form-select shadow-sm rounded" asp-items="ViewBag.AllRolesSelectList">
+                <option value="">All Roles</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-custom flex-fill">Search</button>
+            <a asp-action="GetAll" class="btn btn-outline-custom flex-fill">Reset</a>
+        </div>
+    </form>
+
+    @if (Model.Items.Any())
+    {
+        <div class="table-responsive shadow-sm rounded p-3" style="background-color: #eaf2f8;">
+            <table class="table table-hover align-middle mb-0">
+                <thead style="background-color: #3498db; color: white;">
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Items)
+                    {
+                        <tr>
+                            <td>@user.Name</td>
+                            <td>@user.Email</td>
+                            <td>@user.Role</td>
+                            <td class="text-center">
+                                <a asp-action="GetById" asp-route-id="@user.Id" class="btn btn-info btn-sm me-1 shadow-sm">Details</a>
+                                <a asp-action="Update" asp-route-id="@user.Id" class="btn btn-custom btn-sm me-1 shadow-sm">Edit</a>
+                                <form asp-action="Delete" method="post" asp-route-id="@user.Id" class="d-inline">
+                                    <button type="submit" class="btn btn-danger btn-sm shadow-sm" onclick="return confirm('Are you sure?')">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+     
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                        <a class="page-link page-custom" asp-action="GetAll" asp-route-page="@(Model.Page - 1)" asp-route-userName="@Context.Request.Query["userName"]" asp-route-role="@Context.Request.Query["role"]">Previous</a>
+                    </li>
+
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(Model.Page == i ? "active" : "")">
+                            <a class="page-link page-custom" asp-action="GetAll" asp-route-page="@i" asp-route-userName="@Context.Request.Query["userName"]" asp-route-role="@Context.Request.Query["role"]">@i</a>
+                        </li>
+                    }
+
+                    <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                        <a class="page-link page-custom" asp-action="GetAll" asp-route-page="@(Model.Page + 1)" asp-route-userName="@Context.Request.Query["userName"]" asp-route-role="@Context.Request.Query["role"]">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+    else
+    {
+        <div class="alert alert-info shadow-sm">No users found.</div>
+    }
+</div>
+
+<style>
+
+    :root {
+        --primary-color: #3498db;
+        --secondary-color: #5dade2;
+        --hover-color: #2e86c1;
+        --background-color: #eaf2f8; 
+        --button-text-color: #fff;
+    }
+
+
+    .btn-custom {
+        background-color: var(--primary-color);
+        color: var(--button-text-color);
+        border: none;
+        transition: all 0.2s ease-in-out;
+    }
+    .btn-custom:hover {
+        background-color: var(--hover-color);
+        transform: translateY(-2px);
+    }
+
+    .btn-custom.btn-sm {
+        background-color: var(--primary-color);
+        color: var(--button-text-color);
+        border: none;
+    }
+    .btn-custom.btn-sm:hover {
+        background-color: var(--hover-color);
+    }
+
+    .btn-outline-custom {
+        border: 1px solid var(--primary-color);
+        color: var(--primary-color);
+    }
+    .btn-outline-custom:hover {
+        background-color: var(--secondary-color);
+        color: var(--button-text-color);
+    }
+
+
+    .table-hover tbody tr:hover {
+        background-color: var(--secondary-color);
+        color: #fff;
+    }
+
+
+    .form-control:focus, .form-select:focus {
+        box-shadow: 0 0 5px var(--primary-color);
+        border-color: var(--primary-color);
+    }
+
+
+    .page-link.page-custom {
+        color: var(--primary-color);
+    }
+    .page-link.page-custom:hover {
+        background-color: var(--secondary-color);
+        color: var(--button-text-color);
+    }
+</style>
